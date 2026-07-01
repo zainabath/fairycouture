@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cart - Fairy Couture</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <nav>
+
+        <div class="logo">
+            FAIRY COUTURE
+        </div>
+
+        <div class="menu">
+
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="login.html">Login</a>
+
+        </div>
+
+    </nav>
+
+    <!-- Cart Section -->
+
+    <section class="products">
+
+        <h2>Your Cart 🛒</h2>
+
+        <div id="cart-items">
+
+        </div>
+
+        <h2 id="total-price">
+
+            Total: ₹0
+
+        </h2>
+
+    <script>
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    let cartContainer = document.getElementById("cart-items");
+
+    let total = 0;
+
+    function displayCart(){
+
+        cartContainer.innerHTML = "";
+
+        total = 0;
+
+        cart.forEach(function(item, index){
+
+            let itemTotal = item.price * item.quantity;
+
+            total += itemTotal;
+
+            cartContainer.innerHTML += `
+
+            <div class="card">
+
+                <h3>${item.name}</h3>
+
+                <p>₹${item.price}</p>
+
+               <div class="quantity-box">
+
+                <button class="qty-btn"
+                onclick="decreaseQuantity(${index})">-</button>
+
+                <span>${item.quantity}</span>
+
+                <button class="qty-btn"
+                onclick="increaseQuantity(${index})">+</button>
+
+            </div>
+
+                <p>Total: ₹${itemTotal}</p>
+
+                <button onclick="removeItem(${index})">
+
+                    Remove
+
+                </button>
+
+            </div>
+
+            `;
+
+        });
+
+        document.getElementById("total-price").innerText =
+        "Total: ₹" + total;
+
+    }
+
+    function increaseQuantity(index){
+
+        cart[index].quantity += 1;
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+
+        displayCart();
+
+    }
+
+    function decreaseQuantity(index){
+
+        if(cart[index].quantity > 1){
+
+            cart[index].quantity -= 1;
+
+        }
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+
+        displayCart();
+
+    }
+
+    function removeItem(index){
+
+        cart.splice(index, 1);
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+
+        displayCart();
+
+    }
+
+    displayCart();
+
+</script>
+<a href="checkout.html">Checkout</a>
+
+<footer class="footer">
+
+    <h3>Fairy Couture ✨</h3>
+
+    <p>Phone: +91 9876543210</p>
+
+    <p>Follow us on Instagram </p>
+
+    <p>© 2026 Fairy Couture. All Rights Reserved.</p>
+
+</footer>
+
+</body>
+
+</html>

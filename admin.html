@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+
+        <div class="logo">
+            FAIRY COUTURE
+        </div>
+
+        <div class="menu">
+
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+            <a href="orders.html">Orders</a>
+            <a href="admin.html">Admin</a>
+
+        </div>
+
+    </nav>
+
+    <h2>Admin Dashboard 📊</h2>
+
+    <div class="admin-cards">
+
+    <div class="admin-card">
+        <h3>👤 Users</h3>
+        <p id="users">0</p>
+    </div>
+
+    <div class="admin-card">
+        <h3>📦 Orders</h3>
+        <p id="orders">0</p>
+    </div>
+
+    <div class="admin-card">
+        <h3>🛍 Products</h3>
+        <p id="products">0</p>
+    </div>
+
+</div>
+   <script>
+
+fetch("http://localhost:3000/users")
+.then(response => response.json())
+.then(data => {
+
+    document.getElementById("users").innerText =
+    data.length;
+
+});
+
+fetch("http://localhost:3000/orders")
+.then(response => response.json())
+.then(data => {
+
+    document.getElementById("orders").innerText =
+    data.length;
+
+});
+
+fetch("http://localhost:3000/products")
+.then(response => response.json())
+.then(data => {
+
+    document.getElementById("products").innerText =
+    data.length;
+
+});
+
+</script>
+
+</body>
+</html>

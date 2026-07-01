@@ -1,0 +1,36 @@
+FAIRY COUTURE
+
+Description:
+Fairy Couture is an e-commerce fashion website developed using HTML, CSS, JavaScript, Node.js and Express.js.
+
+Features:
+
+- User Signup
+- User Login
+- Product Categories
+- Shopping Cart
+- Checkout Page
+- Payment Page
+- Order Success Page
+- Orders Management
+- Admin Dashboard
+- Product Search
+
+Technologies Used:
+
+- HTML
+- CSS
+- JavaScript
+- Node.js
+- Express.js
+
+How To Run:
+
+1. Open terminal.
+2. Go to backend folder.
+3. Run:
+   node server.js
+4. Open index.html in browser.
+
+Developer:
+Zainabath Haniya
