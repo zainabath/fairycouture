@@ -95,7 +95,7 @@ async function loginUser(){
     try{
 
         let response = await fetch(
-        "http://localhost:3000/login",
+        "https://fairycouture.onrender.com/login",
         {
             method:"POST",
 
@@ -177,13 +177,13 @@ async function signupUser() {
             password
         };
 
-        let response = await fetch("http://localhost:3000/signup", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(userData)
-        });
+       let response = await fetch("https://fairycouture.onrender.com/signup", {
+        method: "POST",
+        headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(userData)
+    });
 
         let result = await response.text();
 

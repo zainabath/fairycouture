@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
@@ -12,27 +14,17 @@ app.use(cors());
 app.use(express.json());
 
 // MongoDB Connection
-mongoose.connect(
-    "mongodb+srv://fairyadmin:fairy123@cluster0.frmeizq.mongodb.net/fairycouture?retryWrites=true&w=majority&appName=Cluster0",
-    {
-        serverSelectionTimeoutMS:10000
-    }
-)
-
+mongoose.connect(process.env.MONGODB_URI, {
+    serverSelectionTimeoutMS: 10000
+})
 .then(() => {
     console.log("MongoDB Connected ✅");
 })
-
-.catch((err)=>{
-
+.catch((err) => {
     console.log("========== ERROR ==========");
-
     console.log(err);
-
     console.log("===========================");
-
 });
-
 // Home
 app.get("/", (req, res) => {
     res.send("Fairy Couture Backend Running 🚀");
@@ -170,8 +162,7 @@ app.get("/orders", async (req,res)=>{
 });
 
 // Server
-app.listen(3000, ()=>{
-
-    console.log("Server Running On Port 3000");
-
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log("Server Running On Port", PORT);
 });
