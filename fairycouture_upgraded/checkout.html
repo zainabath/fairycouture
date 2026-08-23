@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout - Fairy Couture</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <nav>
+
+        <div class="logo">
+            FAIRY COUTURE
+        </div>
+
+        <div class="menu">
+
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+
+        </div>
+
+    </nav>
+
+    <!-- Checkout Section -->
+
+    <section class="checkout">
+
+        <h2>Checkout 💳</h2>
+
+        <form class="checkout-form">
+
+            <input type="text" id="name" placeholder="Full Name">
+            <input type="tel" id="phone" placeholder="Phone Number">
+            <textarea id="address" placeholder="Address"></textarea>
+            <input type="text" id="city" placeholder="City">
+            <input type="text" id="pincode" placeholder="Pincode">
+
+           <select id="paymentMethod" required>
+
+            <option value="">
+            Select Payment Method
+            </option>
+
+            <option value="Cash On Delivery">
+            Cash On Delivery
+            </option>
+
+            <option value="UPI">
+            UPI
+            </option>
+
+            <option value="Debit/Credit Card">
+            Debit/Credit Card
+    </option>
+    </select>
+        <button type="button" onclick="placeOrder()">
+
+        Place Order
+
+        </button>
+
+        </form>
+
+    </section>
+
+<script>
+
+function placeOrder(){
+
+    let name = document.getElementById("name").value;
+    let phone = document.getElementById("phone").value;
+    let address = document.getElementById("address").value;
+    let city = document.getElementById("city").value;
+    let pincode = document.getElementById("pincode").value;
+    let paymentMethod = document.getElementById("paymentMethod").value;
+    let email = localStorage.getItem("currentUser");
+
+    if(
+        name === "" ||
+        phone === "" ||
+        address === "" ||
+        city === "" ||
+        pincode === "" ||
+        paymentMethod === ""
+    ){
+
+        alert("Please Fill All Fields");
+        return;
+
+    }
+
+    fetch("https://fairycouture.onrender.com/order", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+
+            email: email,
+
+            name: name,
+            email:email,
+            phone: phone,
+            address: address,
+            city: city,
+            pincode: pincode,
+            paymentMethod: paymentMethod
+
+        })
+
+    })
+
+    .then(function(response){
+
+        return response.text();
+
+    })
+
+    .then(function(result){
+
+        alert(result);
+
+        window.location.href = "myorders.html";
+
+    })
+
+    .catch(function(error){
+
+        console.log(error);
+
+        alert("Server Error. Make sure backend is running on port 3000.");
+
+    });
+
+}
+
+</script>
+<footer class="footer">
+
+    <h3>Fairy Couture ✨</h3>
+
+    <p>Phone: +91 9876543210</p>
+
+    <p>© 2026 Fairy Couture. All Rights Reserved.</p>
+
+</footer>
+
+</body>
+
+</html>

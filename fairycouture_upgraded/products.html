@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Products - Fairy Couture</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <nav>
+
+        <div class="logo">
+            FAIRY COUTURE
+        </div>
+
+        <div class="menu">
+            <a href="profile.html">Profile</a>
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="myorders.html">My Orders</a>
+            <a href="cart.html">Cart</a>
+
+        </div>
+
+    </nav>
+
+    <!-- Products Section --> 
+
+    <section class="products">
+
+        <h2>Our Collections ✨</h2>
+
+        <div class="search-box">
+
+        <input type="text"
+        id="searchInput"
+        placeholder="Search products...">
+
+        </div>
+
+        <div class="product-container" id="categoryContainer">
+
+            <p>Loading collections...</p>
+
+        </div>
+
+        <p style="text-align:center;margin-top:20px">
+            <a href="category.html" style="color:#b08b57;font-weight:600">View All Products →</a>
+        </p>
+
+    </section>
+
+    <script>
+
+        fetch("https://fairycouture.onrender.com/products/categories")
+
+        .then(function(response){ return response.json(); })
+
+        .then(function(categories){
+
+            let container = document.getElementById("categoryContainer");
+            container.innerHTML = "";
+
+            if(categories.length === 0){
+                container.innerHTML = "<p>No collections yet. Add products from the Admin panel!</p>";
+                return;
+            }
+
+            categories.forEach(function(cat){
+
+                container.innerHTML += `
+                <a href="category.html?cat=${encodeURIComponent(cat)}" class="card-link">
+                    <div class="card product-card">
+                        <h3>${cat}</h3>
+                        <p>Explore the ${cat} collection</p>
+                    </div>
+                </a>
+                `;
+
+            });
+
+        })
+
+        .catch(function(error){
+
+            console.log(error);
+            document.getElementById("categoryContainer").innerHTML =
+            "<p>Unable to load collections right now.</p>";
+
+        });
+
+    </script>
+<script src="script.js"></script>
+
+<footer class="footer">
+
+    <h3>Fairy Couture ✨</h3>
+
+    <p>Phone: +91 9876543210</p>
+
+    <p>Follow us on Instagram </p>
+
+    <p>© 2026 Fairy Couture. All Rights Reserved.</p>
+
+</footer>
+</body>
+
+</html>

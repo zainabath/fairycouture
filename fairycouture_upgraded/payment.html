@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <title>Payment</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <section class="checkout">
+
+        <h2>Payment 💳</h2>
+
+        <form class="checkout-form">
+
+            <select id="paymentMethod">
+
+                <option>
+                    Select Payment Method
+                </option>
+
+                <option>
+                    UPI
+                </option>
+
+                <option>
+                    Debit/Credit Card
+                </option>
+
+                <option>
+                    Cash On Delivery
+                </option>
+
+            </select>
+
+            <input type="text"
+            id="paymentNumber"
+            placeholder="Card / UPI Number">
+
+            <button type="button"
+            onclick="payNow()">
+
+                Pay Now
+
+            </button>
+
+        </form>
+
+    </section>
+<script>
+
+function payNow(){
+
+    let paymentMethod =
+    document.getElementById("paymentMethod").value;
+
+    let paymentNumber =
+    document.getElementById("paymentNumber").value;
+
+    if(paymentMethod === "Select Payment Method"){
+
+        alert("Please Select Payment Method");
+        return;
+
+    }
+
+    if(paymentMethod !== "Cash On Delivery" &&
+       paymentNumber === ""){
+
+        alert("Please Enter Card / UPI Number");
+        return;
+
+    }
+
+    alert("Payment Successful 🎉");
+
+    window.location.href =
+    "success.html";
+
+}
+
+</script>
+    <footer class="footer">
+
+    <h3>Fairy Couture ✨</h3>
+
+    <p>Phone: +91 9876543210</p>
+
+    <p>© 2026 Fairy Couture. All Rights Reserved.</p>
+
+</footer>
+</body>
+
+</html>

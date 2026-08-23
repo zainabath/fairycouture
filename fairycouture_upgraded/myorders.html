@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Orders</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+    .orders-container{
+        max-width:800px;
+        margin:40px auto;
+        padding:20px;
+    }
+
+    .order-card{
+        background:white;
+        padding:20px;
+        margin-bottom:20px;
+        border-radius:15px;
+        box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .order-card h3{
+        margin-bottom:10px;
+    }
+
+    .status{
+        color:orange;
+        font-weight:bold;
+    }
+
+    .cancel-btn{
+        margin-top:15px;
+        padding:10px 20px;
+        border:none;
+        border-radius:8px;
+        background:#111;
+        color:white;
+        cursor:pointer;
+    }
+
+</style>
+
+</head><body><nav>
+
+    <div class="logo">
+        FAIRY COUTURE
+    </div>
+
+    <div class="menu">
+
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+       
+
+    </div>
+
+</nav>
+
+<div class="orders-container">
+
+    <h2>My Orders 📦</h2>
+
+    <div id="ordersList">
+
+    </div>
+
+</div>
+<script>
+
+let currentUser =
+localStorage.getItem("currentUser");
+
+fetch("https://fairycouture.onrender.com/orders")
+
+.then(function(response){
+
+    return response.json();
+
+})
+
+.then(function(data){
+
+    let ordersList =
+    document.getElementById("ordersList");
+
+    let userOrders = data.filter(function(order){
+
+        return order.email === currentUser;
+
+    });
+
+    userOrders.reverse();
+
+    if(userOrders.length === 0){
+
+        ordersList.innerHTML = `
+        <h3>No Orders Found 😔</h3>
+        `;
+
+        return;
+    }
+
+    userOrders.forEach(function(order){
+
+        ordersList.innerHTML += `
+
+        <div class="order-card">
+
+            <h3>${order.name}</h3>
+
+            <p><strong>Phone:</strong> ${order.phone}</p>
+
+            <p><strong>City:</strong> ${order.city}</p>
+
+            <p><strong>Payment:</strong> ${order.paymentMethod}</p>
+
+            <p><strong>Order Date:</strong> ${order.date}</p>
+
+            <p class="status">
+            Status: ${order.status || "Pending"} 🟡
+            </p>
+
+            <p>
+            Expected Delivery:
+            3 - 5 Days
+            </p>
+
+            <button class="cancel-btn">
+            Cancel Order
+            </button>
+
+        </div>
+
+        `;
+
+    });
+
+})
+
+.catch(function(error){
+
+    console.log(error);
+
+    alert("Unable to load orders");
+
+});
+
+</script>
+</body></html>

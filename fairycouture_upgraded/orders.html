@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>All Orders</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <section class="checkout">
+
+        <h2>All Orders 📦</h2>
+
+        <table border="1" cellpadding="10" cellspacing="0">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>Pincode</th>
+                    <th>Payment Method</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersTable">
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <script>
+
+        fetch("https://fairycouture.onrender.com/orders")
+
+        .then(function(response){
+
+            return response.json();
+
+        })
+
+        .then(function(data){
+
+            let table =
+            document.getElementById("ordersTable");
+
+            data.forEach(function(order){
+
+                table.innerHTML += `
+                <tr>
+                    <td>${order.name}</td>
+                    <td>${order.phone}</td>
+                    <td>${order.address}</td>
+                    <td>${order.city}</td>
+                    <td>${order.pincode}</td>
+                    <td>${order.paymentMethod || "Not Selected"}</td>
+                </tr>
+                `;
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

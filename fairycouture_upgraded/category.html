@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Collection - Fairy Couture</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+
+    <nav>
+
+        <div class="logo">
+            FAIRY COUTURE
+        </div>
+
+        <div class="menu">
+
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="myorders.html">My Orders</a>
+            <a href="cart.html">Cart</a>
+
+        </div>
+
+    </nav>
+
+    <!-- Category Section -->
+
+    <section class="products">
+
+        <h2 id="categoryTitle">Collection ✨</h2>
+
+        <div class="search-box">
+
+            <input type="text"
+            id="searchInput"
+            placeholder="Search products...">
+
+        </div>
+
+        <div class="product-container" id="productContainer">
+
+            <p id="loadingText">Loading products...</p>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+
+        <h3>Fairy Couture ✨</h3>
+
+        <p>Phone: +91 9876543210</p>
+
+        <p>Follow us on Instagram </p>
+
+        <p>© 2026 Fairy Couture. All Rights Reserved.</p>
+
+    </footer>
+
+    <script>
+
+        const API = "https://fairycouture.onrender.com";
+
+        const params = new URLSearchParams(window.location.search);
+        const category = params.get("cat") || "";
+
+        document.getElementById("categoryTitle").innerText = category
+            ? category + " Collection ✨"
+            : "All Products ✨";
+
+        function addToCart(name, price){
+
+            let product = { name: name, price: Number(price), quantity: 1 };
+
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+            let existingProduct = cart.find(function(item){
+                return item.name === product.name;
+            });
+
+            if(existingProduct){
+                existingProduct.quantity += 1;
+            }
+            else{
+                cart.push(product);
+            }
+
+            localStorage.setItem("cart", JSON.stringify(cart));
+
+            alert(name + " Added To Cart 🛒");
+
+        }
+
+        fetch(API + "/products" + (category ? "?category=" + encodeURIComponent(category) : ""))
+
+        .then(function(response){
+            return response.json();
+        })
+
+        .then(function(products){
+
+            let container = document.getElementById("productContainer");
+            container.innerHTML = "";
+
+            if(products.length === 0){
+                container.innerHTML = "<p>No products in this collection yet. Check back soon!</p>";
+                return;
+            }
+
+            products.forEach(function(product){
+
+                let card = document.createElement("div");
+                card.className = "card product-card";
+
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <p>₹${product.price}</p>
+                    ${product.description ? `<p style="font-size:14px;color:#666">${product.description}</p>` : ""}
+                `;
+
+                if(product.inStock === false){
+
+                    let outBtn = document.createElement("button");
+                    outBtn.className = "cart-btn";
+                    outBtn.innerText = "Out of Stock";
+                    outBtn.disabled = true;
+                    outBtn.style.background = "#999";
+                    outBtn.style.cursor = "not-allowed";
+                    card.appendChild(outBtn);
+
+                }
+                else{
+
+                    let btn = document.createElement("button");
+                    btn.className = "cart-btn";
+                    btn.innerText = "Add to Cart";
+                    btn.addEventListener("click", function(){
+                        addToCart(product.name, product.price);
+                    });
+                    card.appendChild(btn);
+
+                }
+
+                container.appendChild(card);
+
+            });
+
+        })
+
+        .catch(function(error){
+
+            console.log(error);
+            document.getElementById("productContainer").innerHTML =
+            "<p>Unable to load products right now. Please try again shortly.</p>";
+
+        });
+
+        let searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("keyup", function(){
+
+            let searchValue = searchInput.value.toLowerCase();
+            let cards = document.querySelectorAll(".product-card");
+
+            cards.forEach(function(card){
+
+                let text = card.innerText.toLowerCase();
+                card.style.display = text.includes(searchValue) ? "block" : "none";
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

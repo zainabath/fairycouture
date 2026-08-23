@@ -47,57 +47,59 @@
 
         </div>
 
-        <div class="product-container">
+        <div class="product-container" id="categoryContainer">
 
-            <!-- Product 1 -->
-        <a href="anarkali.html" class="card-link">
+            <p>Loading collections...</p>
 
-             <div class="card product-card">
+        </div>
 
-             <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=687&auto=format&fit=crop">
-
-            <h3>Dresses</h3>
-
-            <p>Elegant traditional style</p>
-
-            </div>
-
-        </a>
-            <!-- Product 2 -->
-
-        <a href="bags.html" class="card-link">
-
-            <div class="card product-card">
-
-            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=687&auto=format&fit=crop">
-
-            <h3>Bags</h3>
-
-            <p>Luxury and classy designs</p>
-
-            </div>
-
-        </a>
-
-            <!-- Product 3 -->
-
-          <a href="accessories.html" class="card-link">
-
-            <div class="card product-card">
-
-            <img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?q=80&w=687&auto=format&fit=crop">
-
-            <h3>Accessories</h3>
-
-            <p>Complete your perfect look</p>
-
-            </div>
-
-        </a>
+        <p style="text-align:center;margin-top:20px">
+            <a href="category.html" style="color:#b08b57;font-weight:600">View All Products →</a>
+        </p>
 
     </section>
+
+    <script>
+
+        fetch("https://fairycouture.onrender.com/products/categories")
+
+        .then(function(response){ return response.json(); })
+
+        .then(function(categories){
+
+            let container = document.getElementById("categoryContainer");
+            container.innerHTML = "";
+
+            if(categories.length === 0){
+                container.innerHTML = "<p>No collections yet. Add products from the Admin panel!</p>";
+                return;
+            }
+
+            categories.forEach(function(cat){
+
+                container.innerHTML += `
+                <a href="category.html?cat=${encodeURIComponent(cat)}" class="card-link">
+                    <div class="card product-card">
+                        <h3>${cat}</h3>
+                        <p>Explore the ${cat} collection</p>
+                    </div>
+                </a>
+                `;
+
+            });
+
+        })
+
+        .catch(function(error){
+
+            console.log(error);
+            document.getElementById("categoryContainer").innerHTML =
+            "<p>Unable to load collections right now.</p>";
+
+        });
+
+    </script>
 <script src="script.js"></script>
-<script src="products.js"></script>
 
 <footer class="footer">
 

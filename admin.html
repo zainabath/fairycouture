@@ -1,7 +1,114 @@
-<!DOCTYPE html><html><head>
-    <title>Admin Dashboard</title>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard - Fairy Couture</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        .admin-section{
+            max-width:1000px;
+            margin:40px auto;
+            padding:0 20px;
+        }
+
+        .admin-section h2{
+            margin-bottom:20px;
+        }
+
+        .admin-form{
+            background:white;
+            padding:25px;
+            border-radius:15px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.08);
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:15px;
+            margin-bottom:40px;
+        }
+
+        .admin-form .full-width{
+            grid-column:1 / -1;
+        }
+
+        .admin-form input,
+        .admin-form textarea{
+            width:100%;
+            padding:10px;
+            border:1px solid #ddd;
+            border-radius:8px;
+            font-family:inherit;
+        }
+
+        .admin-form label{
+            font-size:13px;
+            color:#555;
+            display:block;
+            margin-bottom:4px;
+        }
+
+        .admin-form button{
+            grid-column:1 / -1;
+            padding:12px;
+            border:none;
+            border-radius:8px;
+            background:#111;
+            color:white;
+            font-size:16px;
+            cursor:pointer;
+        }
+
+        .admin-table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+            border-radius:10px;
+            overflow:hidden;
+            margin-bottom:40px;
+        }
+
+        .admin-table th, .admin-table td{
+            padding:10px;
+            border-bottom:1px solid #eee;
+            text-align:left;
+            font-size:14px;
+        }
+
+        .admin-table img{
+            width:45px;
+            height:45px;
+            object-fit:cover;
+            border-radius:6px;
+        }
+
+        .small-btn{
+            padding:6px 10px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:13px;
+            margin-right:5px;
+        }
+
+        .delete-btn{ background:#c0392b; color:white; }
+        .stock-btn{ background:#b08b57; color:white; }
+
+        .status-select{
+            padding:6px;
+            border-radius:6px;
+            border:1px solid #ccc;
+        }
+
+    </style>
+
 </head>
+
 <body>
 
     <nav>
@@ -22,56 +129,329 @@
 
     </nav>
 
-    <h2>Admin Dashboard 📊</h2>
+    <h2 style="text-align:center;margin-top:30px">Admin Dashboard 📊</h2>
 
     <div class="admin-cards">
 
-    <div class="admin-card">
-        <h3>👤 Users</h3>
-        <p id="users">0</p>
+        <div class="admin-card">
+            <h3>👤 Users</h3>
+            <p id="users">0</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>📦 Orders</h3>
+            <p id="orders">0</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>🛍 Products</h3>
+            <p id="productCount">0</p>
+        </div>
+
     </div>
 
-    <div class="admin-card">
-        <h3>📦 Orders</h3>
-        <p id="orders">0</p>
+    <div class="admin-section">
+
+        <h2>Add New Product 🆕</h2>
+
+        <form class="admin-form" id="addProductForm">
+
+            <div>
+                <label>Product Name</label>
+                <input type="text" id="p_name" required placeholder="e.g. Violet Saree">
+            </div>
+
+            <div>
+                <label>Category</label>
+                <input type="text" id="p_category" required placeholder="e.g. Dresses, Bags, Accessories">
+            </div>
+
+            <div>
+                <label>Price (₹)</label>
+                <input type="number" id="p_price" required placeholder="e.g. 1499">
+            </div>
+
+            <div>
+                <label>Product Image</label>
+                <input type="file" id="p_image" accept="image/*" required>
+                <img id="p_image_preview" alt="" style="display:none;margin-top:8px;width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #ddd">
+            </div>
+
+            <div class="full-width">
+                <label>Description (optional)</label>
+                <textarea id="p_description" rows="2" placeholder="Short details about the product"></textarea>
+            </div>
+
+            <button type="submit">Add Product</button>
+
+        </form>
+
+        <h2>Manage Products 🗂️</h2>
+
+        <table class="admin-table" id="productsTable">
+
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="productsBody"></tbody>
+
+        </table>
+
+        <h2>Recent Orders 📦</h2>
+
+        <table class="admin-table" id="ordersTable">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersBody"></tbody>
+
+        </table>
+
     </div>
 
-    <div class="admin-card">
-        <h3>🛍 Products</h3>
-        <p id="products">0</p>
-    </div>
+    <script>
 
-</div>
-   <script>
+        const API = "https://fairycouture.onrender.com";
 
-fetch("https://fairycouture.onrender.com/users")
-.then(response => response.json())
-.then(data => {
+        // ----- Stat Counters -----
 
-    document.getElementById("users").innerText =
-    data.length;
+        fetch(API + "/users")
+        .then(function(r){ return r.json(); })
+        .then(function(data){ document.getElementById("users").innerText = data.length; });
 
-});
+        fetch(API + "/orders")
+        .then(function(r){ return r.json(); })
+        .then(function(data){ document.getElementById("orders").innerText = data.length; });
 
-fetch("https://fairycouture.onrender.com/orders")
-.then(response => response.json())
-.then(data => {
+        // ----- Load Products Table -----
 
-    document.getElementById("orders").innerText =
-    data.length;
+        function loadProducts(){
 
-});
+            fetch(API + "/products")
+            .then(function(r){ return r.json(); })
+            .then(function(products){
 
-fetch("https://fairycouture.onrender.com/products")
-.then(response => response.json())
-.then(data => {
+                document.getElementById("productCount").innerText = products.length;
 
-    document.getElementById("products").innerText =
-    data.length;
+                let body = document.getElementById("productsBody");
+                body.innerHTML = "";
 
-});
+                products.forEach(function(p){
 
-</script>
+                    let row = document.createElement("tr");
+
+                    row.innerHTML = `
+                        <td><img src="${p.image}" alt=""></td>
+                        <td>${p.name}</td>
+                        <td>${p.category}</td>
+                        <td>₹${p.price}</td>
+                        <td>${p.inStock === false ? "❌ Out" : "✅ In Stock"}</td>
+                        <td>
+                            <button class="small-btn stock-btn" data-id="${p._id}" data-stock="${p.inStock === false ? "true" : "false"}">
+                                ${p.inStock === false ? "Mark In Stock" : "Mark Out of Stock"}
+                            </button>
+                            <button class="small-btn delete-btn" data-id="${p._id}">Delete</button>
+                        </td>
+                    `;
+
+                    body.appendChild(row);
+
+                });
+
+                // Stock toggle buttons
+                document.querySelectorAll(".stock-btn").forEach(function(btn){
+
+                    btn.addEventListener("click", function(){
+
+                        let id = btn.getAttribute("data-id");
+                        let newStock = btn.getAttribute("data-stock") === "true";
+
+                        fetch(API + "/products/" + id, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ inStock: newStock })
+                        })
+                        .then(function(){ loadProducts(); });
+
+                    });
+
+                });
+
+                // Delete buttons
+                document.querySelectorAll(".delete-btn").forEach(function(btn){
+
+                    btn.addEventListener("click", function(){
+
+                        if(!confirm("Delete this product?")) return;
+
+                        let id = btn.getAttribute("data-id");
+
+                        fetch(API + "/products/" + id, { method: "DELETE" })
+                        .then(function(){ loadProducts(); });
+
+                    });
+
+                });
+
+            });
+
+        }
+
+        loadProducts();
+
+        // ----- Image Upload Preview -----
+
+        let selectedImageBase64 = "";
+
+        document.getElementById("p_image").addEventListener("change", function(e){
+
+            let file = e.target.files[0];
+            if(!file) return;
+
+            if(file.size > 3 * 1024 * 1024){
+                alert("Please choose an image smaller than 3MB");
+                e.target.value = "";
+                document.getElementById("p_image_preview").style.display = "none";
+                selectedImageBase64 = "";
+                return;
+            }
+
+            let reader = new FileReader();
+
+            reader.onload = function(event){
+                selectedImageBase64 = event.target.result;
+                let preview = document.getElementById("p_image_preview");
+                preview.src = selectedImageBase64;
+                preview.style.display = "inline-block";
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+        // ----- Add Product Form -----
+
+        document.getElementById("addProductForm").addEventListener("submit", function(e){
+
+            e.preventDefault();
+
+            if(!selectedImageBase64){
+                alert("Please choose a product image");
+                return;
+            }
+
+            let newProduct = {
+                name: document.getElementById("p_name").value,
+                category: document.getElementById("p_category").value,
+                price: Number(document.getElementById("p_price").value),
+                image: selectedImageBase64,
+                description: document.getElementById("p_description").value
+            };
+
+            fetch(API + "/products", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newProduct)
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(){
+
+                alert("Product Added ✅");
+                document.getElementById("addProductForm").reset();
+                document.getElementById("p_image_preview").style.display = "none";
+                selectedImageBase64 = "";
+                loadProducts();
+
+            })
+            .catch(function(error){
+
+                console.log(error);
+                alert("Failed to add product ❌");
+
+            });
+
+        });
+
+        // ----- Load Orders Table -----
+
+        const STATUS_OPTIONS = [
+            "Pending",
+            "Checking Availability",
+            "Ordered From Supplier",
+            "Shipped",
+            "Delivered",
+            "Cancelled"
+        ];
+
+        fetch(API + "/orders")
+        .then(function(r){ return r.json(); })
+        .then(function(orders){
+
+            let body = document.getElementById("ordersBody");
+            body.innerHTML = "";
+
+            orders.forEach(function(order){
+
+                let row = document.createElement("tr");
+
+                let options = STATUS_OPTIONS.map(function(s){
+                    let selected = (order.status || "Pending") === s ? "selected" : "";
+                    return `<option value="${s}" ${selected}>${s}</option>`;
+                }).join("");
+
+                row.innerHTML = `
+                    <td>${order.name}</td>
+                    <td>${order.phone}</td>
+                    <td>${order.city}</td>
+                    <td>${order.paymentMethod || "Not Selected"}</td>
+                    <td>
+                        <select class="status-select" data-id="${order._id}">
+                            ${options}
+                        </select>
+                    </td>
+                `;
+
+                body.appendChild(row);
+
+            });
+
+            document.querySelectorAll(".status-select").forEach(function(select){
+
+                select.addEventListener("change", function(){
+
+                    let id = select.getAttribute("data-id");
+
+                    fetch(API + "/orders/" + id + "/status", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status: select.value })
+                    })
+                    .then(function(){ alert("Order status updated ✅"); });
+
+                });
+
+            });
+
+        });
+
+    </script>
 
 </body>
+
 </html>
