@@ -6,12 +6,12 @@ const mongoose = require("mongoose");
 
 const User = require("./models/User");
 const Order = require("./models/Order");
-const products = require("./products");
+const Product = require("./models/Product");
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI, {
@@ -30,9 +30,112 @@ app.get("/", (req, res) => {
     res.send("Fairy Couture Backend Running 🚀");
 });
 
-// Products
-app.get("/products", (req, res) => {
-    res.json(products);
+// Get Products (optionally filter by category e.g. /products?category=Accessories)
+app.get("/products", async (req, res) => {
+
+    try {
+
+        const filter = {};
+
+        if (req.query.category) {
+            filter.category = req.query.category;
+        }
+
+        const products = await Product.find(filter).sort({ createdAt: -1 });
+
+        res.json(products);
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Failed To Load Products" });
+
+    }
+
+});
+
+// Get Distinct Categories (for building the collections page)
+app.get("/products/categories", async (req, res) => {
+
+    try {
+
+        const categories = await Product.distinct("category");
+        res.json(categories);
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Failed To Load Categories" });
+
+    }
+
+});
+
+// Add Product (used by Admin "Add Product" form)
+app.post("/products", async (req, res) => {
+
+    try {
+
+        const product = new Product(req.body);
+        await product.save();
+        res.json(product);
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Failed To Add Product" });
+
+    }
+
+});
+
+// Update Product (edit price / stock / details from Admin)
+app.put("/products/:id", async (req, res) => {
+
+    try {
+
+        const product = await Product.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true }
+        );
+
+        res.json(product);
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Failed To Update Product" });
+
+    }
+
+});
+
+// Delete Product (from Admin)
+app.delete("/products/:id", async (req, res) => {
+
+    try {
+
+        await Product.findByIdAndDelete(req.params.id);
+        res.send("Product Deleted ✅");
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Failed To Delete Product" });
+
+    }
+
 });
 
 // Signup
@@ -104,6 +207,41 @@ app.post("/login", async (req, res) => {
 
 });
 
+// Reset Password (verified by matching email + phone on file)
+app.put("/reset-password", async (req, res) => {
+
+    try{
+
+        const user = await User.findOne({
+
+            email: req.body.email,
+            phone: req.body.phone
+
+        });
+
+        if(!user){
+
+            return res.send("No Account Found With That Email And Phone ❌");
+
+        }
+
+        user.password = req.body.newPassword;
+        await user.save();
+
+        res.send("Password Reset Successful ✅");
+
+    }
+
+    catch(error){
+
+        console.log(error);
+
+        res.send("Password Reset Failed ❌");
+
+    }
+
+});
+
 // View Users
 app.get("/users", async (req,res)=>{
 
@@ -158,6 +296,30 @@ app.get("/orders", async (req,res)=>{
     const orders = await Order.find().sort({date:-1});
 
     res.json(orders);
+
+});
+
+// Update Order Status (Admin uses this while manually sourcing/ordering from supplier)
+app.put("/orders/:id/status", async (req, res) => {
+
+    try {
+
+        const order = await Order.findByIdAndUpdate(
+            req.params.id,
+            { status: req.body.status },
+            { new: true }
+        );
+
+        res.json(order);
+
+    }
+
+    catch (error) {
+
+        console.log(error);
+        res.status(500).json({ message: "Failed To Update Order Status" });
+
+    }
 
 });
 
